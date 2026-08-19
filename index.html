@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayuda BAS CS · Conte Grand S.A.</title>
+<style>
+  :root {
+    /* Paleta tomada de la identidad de marca de BAS (rojo/negro de "Company
+       Steering") combinada con un tono grafito propio para diferenciar el
+       asistente del branding comercial del producto. */
+    --ink: #16181D;
+    --red: #D42A2A;
+    --red-deep: #A11E1E;
+    --red-tint: #FBEAEA;
+    --bg: #F2F3F5;
+    --card: #FFFFFF;
+    --border: #E2E4E9;
+    --text: #1A1D22;
+    --text-soft: #676D78;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    height: 100%;
+    margin: 0;
+    background: var(--bg);
+    font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    color: var(--text);
+  }
+  #page {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+  }
+
+  /* Header */
+  header {
+    background: var(--ink);
+    color: #fff;
+    padding: 18px 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    border-bottom: 3px solid var(--red);
+    flex-shrink: 0;
+  }
+  header .avatar {
+    width: 44px; height: 44px;
+    border-radius: 9px;
+    background: var(--red);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800;
+    font-size: 15px;
+    letter-spacing: 0.3px;
+    flex-shrink: 0;
+    box-shadow: 0 0 0 1px rgba(255,255,255,0.08) inset;
+  }
+  header .eyebrow {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-transform: uppercase;
+    color: var(--red);
+    line-height: 1;
+    margin-bottom: 5px;
+  }
+  header .title { font-size: 18px; font-weight: 700; line-height: 1.2; }
+  header .subtitle { font-size: 12.5px; color: #9BA1AC; margin-top: 3px; }
+  header .status {
+    margin-left: auto;
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: #9BA1AC;
+    flex-shrink: 0;
+  }
+  header .status-dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: #3ED598;
+  }
+
+  /* Quick chips */
+  #chips-wrap {
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  #chips {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    gap: 8px;
+    padding: 12px 20px;
+    overflow-x: auto;
+  }
+  #chips::-webkit-scrollbar { height: 0; }
+  .chip {
+    white-space: nowrap;
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 8px 14px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+  }
+  .chip:hover { background: var(--red-tint); border-color: #EFC3C3; }
+
+  /* Messages */
+  #messages-scroll {
+    flex: 1;
+    overflow-y: auto;
+  }
+  #messages {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 22px 20px 12px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 100%;
+  }
+  .msg { display: flex; gap: 10px; max-width: 82%; }
+  .msg.bot { align-self: flex-start; }
+  .msg.user { align-self: flex-end; flex-direction: row-reverse; }
+
+  .bubble {
+    padding: 12px 15px;
+    border-radius: 13px;
+    font-size: 14.5px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+  .bot .bubble {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--text);
+    border-top-left-radius: 3px;
+  }
+  .user .bubble {
+    background: var(--ink);
+    color: #fff;
+    border-top-right-radius: 3px;
+  }
+  .bubble a { color: var(--red-deep); font-weight: 600; }
+  .user .bubble a { color: #ff9d9d; }
+
+  .mini-avatar {
+    width: 30px; height: 30px; border-radius: 8px;
+    background: var(--red);
+    color: #fff; font-size: 11.5px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .followups {
+    display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px;
+  }
+  .followup-btn {
+    background: var(--red-tint);
+    border: 1px solid #F1CBCB;
+    color: var(--ink);
+    font-size: 13px;
+    font-weight: 500;
+    padding: 7px 12px;
+    border-radius: 8px;
+    cursor: pointer;
+  }
+  .followup-btn:hover { background: #F7D9D9; }
+
+  .typing {
+    display: flex; gap: 4px; padding: 13px 15px;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 13px; border-top-left-radius: 3px;
+    width: fit-content;
+  }
+  .typing span {
+    width: 6px; height: 6px; border-radius: 50%;
+    background: var(--text-soft);
+    opacity: 0.4;
+    animation: blink 1.2s infinite;
+  }
+  .typing span:nth-child(2) { animation-delay: 0.2s; }
+  .typing span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes blink { 0%, 80%, 100% { opacity: 0.25; } 40% { opacity: 0.9; } }
+
+  /* Input */
+  #input-wrap {
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    flex-shrink: 0;
+  }
+  #input-row {
+    max-width: 760px;
+    margin: 0 auto;
+    display: flex;
+    gap: 10px;
+    padding: 14px 20px;
+    align-items: flex-end;
+  }
+  #input {
+    flex: 1;
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    padding: 12px 14px;
+    font-size: 14.5px;
+    resize: none;
+    outline: none;
+    color: var(--text);
+    max-height: 140px;
+    font-family: inherit;
+  }
+  #input:focus { border-color: var(--red); }
+  #send {
+    background: var(--red);
+    border: none;
+    color: #fff;
+    width: 46px;
+    height: 46px;
+    border-radius: 11px;
+    cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: background 0.15s;
+  }
+  #send:hover { background: var(--red-deep); }
+  #footer-note {
+    max-width: 760px;
+    margin: 0 auto;
+    font-size: 11.5px;
+    color: var(--text-soft);
+    text-align: center;
+    padding: 0 20px 12px 20px;
+  }
+</style>
+</head>
+<body>
+<div id="page">
+  <header>
+    <div class="avatar">CG</div>
+    <div>
+      <div class="eyebrow">Asistente BAS CS</div>
+      <div class="title">Conte Grand S.A.</div>
+      <div class="subtitle">Ayuda del sistema de gestión</div>
+    </div>
+    <div class="status"><span class="status-dot"></span> En línea</div>
+  </header>
+
+  <div id="chips-wrap"><div id="chips"></div></div>
+
+  <div id="messages-scroll"><div id="messages"></div></div>
+
+  <div id="input-wrap">
+    <div id="input-row">
+      <textarea id="input" rows="1" placeholder="Escribí tu consulta sobre BAS CS..."></textarea>
+      <button id="send" aria-label="Enviar">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="22" y1="2" x2="11" y2="13"></line>
+          <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+        </svg>
+      </button>
+    </div>
+    <div id="footer-note">Conte Grand S.A. · Asistente BAS CS · Escribí "hablar con soporte" si no encontrás lo que buscás</div>
+  </div>
+</div>
+
+<script>
+(function() {
+  // ------------------------------------------------------------------
+  // BASE DE CONOCIMIENTO
+  // Editá/ampliá este objeto con tus propios contenidos reales:
+  // manuales internos, procesos de tu implementación de BAS CS,
+  // capturas de menús, códigos de error frecuentes, etc.
+  // Cada entrada: keywords (para matching) + respuesta (admite <br> y <a>)
+  // ------------------------------------------------------------------
+  var KB = [
+    {
+      id: "que_es",
+      keywords: ["que es bas cs", "que es bascs", "qué es", "de que se trata", "sistema", "erp que es"],
+      label: "¿Qué es BAS CS?",
+      answer: "BAS CS es el Software de Gestión ERP de Buenos Aires Software S.A.: un conjunto de aplicaciones integradas sobre una misma base de datos, pensado para toda la empresa.<br><br>Cada transacción generada en cualquier circuito se refleja de inmediato en todas las áreas, logrando un manejo unificado e instantáneo de la información.",
+      followups: ["circuitos", "ventajas"]
+    },
+    {
+      id: "circuitos",
+      keywords: ["circuitos", "modulos", "módulos", "que incluye", "areas", "funcionalidades"],
+      label: "Circuitos / módulos",
+      answer: "BAS CS cubre estos circuitos de gestión:<br>• Bienes y servicios<br>• Ventas mayoristas y minoristas<br>• Seguimiento y control de ventas<br>• Distribución<br>• Compras, control y seguimiento<br>• Importaciones<br>• Cuentas corrientes de acreedores y deudores<br>• Producción<br>• Gestión y administración de fondos y finanzas<br>• Contabilidad<br>• Bienes de uso<br>• Control presupuestario",
+      followups: ["webapi", "ventajas"]
+    },
+    {
+      id: "ventajas",
+      keywords: ["ventajas", "beneficios", "por que elegir", "razones"],
+      label: "Ventajas de BAS CS",
+      answer: "5 razones para elegir BAS CS:<br>1. <b>Versatilidad</b>: sirve para cualquier industria, es multiempresa y multisucursal.<br>2. <b>Orden</b>: toda la información en un solo lugar, de forma segura.<br>3. <b>Upgrade</b>: actualizaciones automáticas y consistentes.<br>4. <b>Integración</b>: manejo unificado e instantáneo de la información.<br>5. <b>Conexión</b>: se integra con otras aplicaciones y soluciones verticales.",
+      followups: ["webapi"]
+    },
+    {
+      id: "webapi",
+      keywords: ["webapi", "api", "integracion", "integración", "conectar otras plataformas"],
+      label: "BAS CS WebAPI",
+      answer: "BAS CS WebAPI te permite integrar todas tus plataformas con tu ERP:<br>• Aprovechás toda la infraestructura y funciones de BAS CS.<br>• Mantenés independencia de lenguajes y tecnologías.<br>• Es liviano, sencillo y no requiere inversiones adicionales.<br>• Acelera la transformación digital de tu empresa.",
+      followups: ["soporte"]
+    },
+    {
+      id: "soporte",
+      keywords: ["soporte", "ayuda tecnica", "problema", "error", "no funciona", "falla", "contacto", "hablar con soporte", "sac"],
+      label: "Contactar a soporte",
+      answer: "Para soporte técnico oficial de BAS CS contás con:<br>• SAC (Sitio de Atención al Cliente): <a href=\"https://sac.bas.com.ar\" target=\"_blank\" rel=\"noopener\">sac.bas.com.ar</a><br>• Teléfono: +54 (11) 5238-7600<br><br>Contame brevemente qué error o pantalla te aparece y te ayudo a orientarte antes de escalarlo.",
+      followups: ["reportar_error"]
+    },
+    {
+      id: "reportar_error",
+      keywords: ["como reporto un error", "reportar un error", "ticket"],
+      label: "¿Cómo reporto un error?",
+      answer: "Para que soporte pueda ayudarte más rápido, tené a mano:<br>1. Circuito o módulo donde ocurre (ej: Ventas, Compras, Contabilidad).<br>2. Usuario y sucursal/empresa con la que estabas trabajando.<br>3. Mensaje de error exacto o una captura de pantalla.<br>4. Pasos previos que hiciste antes de que ocurra.<br><br>Con eso podés abrir el reclamo en el SAC (<a href=\"https://sac.bas.com.ar\" target=\"_blank\" rel=\"noopener\">sac.bas.com.ar</a>) o llamar al +54 (11) 5238-7600."
+    },
+    {
+      id: "primeros_pasos",
+      keywords: ["como empiezo", "primeros pasos", "onboarding", "implementacion", "instalar", "nuevo usuario"],
+      label: "Primeros pasos",
+      answer: "Guía general para empezar con BAS CS:<br>1. Tu administrador de sistema te crea el usuario y define permisos por módulo.<br>2. Iniciás sesión y seleccionás la empresa/sucursal con la que vas a trabajar.<br>3. Te recomendamos arrancar por el circuito que más usás en el día a día (ej: Ventas o Compras).<br>4. Ante cualquier duda de un circuito puntual, preguntame por su nombre acá mismo (por ejemplo: \"cotizaciones\", \"órdenes de compra\", \"amortización de bienes de uso\", \"cuentas corrientes\").<br><br>Nota: los pasos exactos de pantalla pueden variar según tu versión e implementación. Para un instructivo con capturas de tu instalación, contactá a soporte.",
+      followups: ["manuales_disponibles"]
+    },
+    {
+      id: "manuales_disponibles",
+      keywords: ["que manuales tenes", "manuales cargados", "documentacion disponible", "que sabes"],
+      label: "¿Qué manuales tenés cargados?",
+      answer: "Tengo cargado el contenido completo de estos manuales de BAS CS:<br>• <b>Ventas y Distribución</b><br>• <b>Compras</b><br>• <b>Comprobantes</b><br>• <b>Clientes y Proveedores</b><br>• <b>Caja y Bancos</b><br>• <b>Producción</b><br>• <b>Movimiento de Materiales</b><br>• <b>Bienes de Uso</b><br>• <b>Tablas de Uso General</b> (bienes, listas de precios, agentes, depósitos)<br>• <b>Temas Contables</b><br>• <b>Temas Impositivos</b><br>• <b>Factura Electrónica</b><br>• <b>Funcionalidades, Consultas e Informes</b><br><br>Preguntame directamente sobre cualquier tema de estos manuales, por ejemplo: \"cómo emito una factura de venta\" o \"cómo funciona la conciliación bancaria\"."
+    }
+  ];
+
+  var GREETING = "¡Hola! 👋 Soy el asistente BAS CS de Conte Grand S.A. Estoy para ayudarte con el uso diario del sistema: ventas, compras, facturación, clientes/proveedores, caja y bancos, producción, bienes de uso y más — o para orientarte si algo falla.<br><br>¿En qué te puedo ayudar?";
+  var FALLBACK = "No encontré nada relacionado en la base de ayuda ni en los manuales cargados. Podés reformular la pregunta, elegir una opción de abajo, o escribir \"hablar con soporte\" para contactar al equipo técnico de BAS CS.";
+
+  var CHIPS = ["primeros_pasos", "manuales_disponibles", "reportar_error", "soporte"];
+
+  // ------------------------------------------------------------------
+  // Búsqueda de texto completo sobre los 13 manuales de BAS CS (Ventas,
+  // Compras, Comprobantes, Bienes de Uso, Caja y Bancos, Producción,
+  // etc.). Los datos se cargan por fetch() desde bascs-manual-data.json
+  // (debe alojarse en la MISMA carpeta que esta página). Se arma un
+  // índice simple con pesado tipo IDF para priorizar términos poco
+  // frecuentes por sobre palabras genéricas.
+  // ------------------------------------------------------------------
+  var MANUAL_DOC_LABELS = {
+    bienes_uso: "Bienes de Uso",
+    caja_bancos: "Caja y Bancos",
+    clientes_proveedores: "Clientes y Proveedores",
+    compras: "Compras",
+    comprobantes: "Comprobantes",
+    factura_electronica: "Factura Electrónica",
+    informes: "Funcionalidades, Consultas e Informes",
+    movimiento_materiales: "Movimiento de Materiales",
+    produccion: "Producción",
+    tablas_uso_general: "Tablas de Uso General",
+    temas_contables: "Temas Contables",
+    temas_impositivos: "Temas Impositivos",
+    ventas_distribucion: "Ventas y Distribución"
+  };
+
+  var MANUAL_CHUNKS = [];
+  var DOC_FREQ = {};
+  var CHUNK_TOKEN_SETS = [];
+  var manualDataReady = false;
+  var MANUAL_DATA_URL = 'bascs-manual-data.json'; // ajustar la ruta si se aloja en otra carpeta
+
+  function buildSearchIndex() {
+    DOC_FREQ = {};
+    CHUNK_TOKEN_SETS = MANUAL_CHUNKS.map(function(chunk) {
+      var tokens = tokenize(chunk.heading + ' ' + chunk.text);
+      var set = {};
+      tokens.forEach(function(t) { set[t] = (set[t] || 0) + 1; });
+      Object.keys(set).forEach(function(t) { DOC_FREQ[t] = (DOC_FREQ[t] || 0) + 1; });
+      return set;
+    });
+    manualDataReady = true;
+  }
+
+  fetch(MANUAL_DATA_URL)
+    .then(function(r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function(data) { MANUAL_CHUNKS = data; buildSearchIndex(); })
+    .catch(function(e) {
+      console.error('BAS CS help: no se pudo cargar bascs-manual-data.json — verificá que esté en la misma carpeta que esta página.', e);
+    });
+
+  // Palabras vacías en español: se descartan al tokenizar para que no
+  // infecten la cobertura de la búsqueda (aparecen en cualquier texto y
+  // antes hacían "matchear" preguntas sin relación real con el contenido).
+  var STOPWORDS = {
+    que:1, hace: 1, hacen: 1, hizo: 1, hoy: 1, con: 1, sin: 1, para: 1, por: 1,
+    los: 1, las: 1, del: 1, una: 1, uno: 1, unos: 1, unas: 1, este: 1, esta: 1,
+    esto: 1, ese: 1, esa: 1, eso: 1, son: 1, muy: 1, hay: 1, hayan: 1,
+    mas: 1, mais: 1, como: 1, cuanto: 1, cuanta: 1, cuando: 1, donde: 1, quien: 1,
+    quienes: 1, cual: 1, cuales: 1, sobre: 1, entre: 1, cada: 1, todo: 1, toda: 1,
+    todos: 1, todas: 1, otro: 1, otra: 1, otros: 1, otras: 1, pero: 1, porque: 1,
+    puede: 1, pueden: 1, podria: 1, podrian: 1, debe: 1, deben: 1, tiene: 1,
+    tienen: 1, tengo: 1, soy: 1, eres: 1, estan: 1, estas: 1, estoy: 1,
+    era: 1, eran: 1, sera: 1, seran: 1, desde: 1, hasta: 1, ademas: 1, tambien: 1,
+    solo: 1, solamente: 1, aqui: 1, alli: 1, ahi: 1, nos: 1, les: 1, sus: 1, mis: 1,
+    tus: 1, hola: 1, gracias: 1, favor: 1, dia: 1, dias: 1, ano: 1, anos: 1,
+    mes: 1, meses: 1, vez: 1, veces: 1
+  };
+
+  function tokenize(s) {
+    return normalize(s).split(' ').filter(function(w) { return w.length >= 3 && !STOPWORDS[w]; });
+  }
+
+  function searchManuals(query) {
+    var qTokens = tokenize(query);
+    var uniqueQTokens = qTokens.filter(function(t, i) { return qTokens.indexOf(t) === i; });
+    if (!uniqueQTokens.length || !MANUAL_CHUNKS.length) return [];
+    var N = MANUAL_CHUNKS.length;
+    var scored = MANUAL_CHUNKS.map(function(chunk, i) {
+      var tf = CHUNK_TOKEN_SETS[i];
+      var score = 0;
+      var matched = 0;
+      uniqueQTokens.forEach(function(qt) {
+        var hit = false;
+        if (tf[qt]) {
+          var idf = Math.log((N + 1) / (DOC_FREQ[qt] || 1));
+          score += tf[qt] * idf;
+          hit = true;
+        }
+        if (normalize(chunk.heading).indexOf(qt) !== -1) { score += 3; hit = true; } // bonus: aparece en el título de sección
+        if (hit) matched++;
+      });
+      return { chunk: chunk, score: score, coverage: matched / uniqueQTokens.length };
+    });
+    scored.sort(function(a, b) { return b.score - a.score; });
+    // Filtro de calidad: exigimos que la mejor coincidencia cubra al menos
+    // la mitad de las palabras significativas de la pregunta (si hay 2 o
+    // más) y supere un puntaje mínimo, para no devolver resultados que
+    // sólo comparten una palabra suelta y no tienen relación real.
+    var minCoverage = uniqueQTokens.length >= 2 ? 0.5 : 1;
+    var minScore = uniqueQTokens.length === 1 ? 14 : 8;
+    var top = scored[0];
+    if (!top || top.score < minScore || top.coverage < minCoverage) return [];
+    return [top];
+  }
+
+  function trimToSentence(text, maxLen) {
+    if (text.length <= maxLen) return text;
+    var cut = text.slice(0, maxLen);
+    var lastBreak = Math.max(cut.lastIndexOf('. '), cut.lastIndexOf('\n'));
+    if (lastBreak > maxLen * 0.5) cut = cut.slice(0, lastBreak + 1);
+    return cut.trim() + '…';
+  }
+
+  function renderManualAnswer(results) {
+    var top = results[0].chunk;
+    var docLabel = MANUAL_DOC_LABELS[top.doc] || top.docTitle;
+    var snippet = trimToSentence(top.text.replace(/\n{2,}/g, '<br><br>').replace(/\n/g, ' '), 550);
+    var html = '<b>' + escapeHtml(top.heading) + '</b><br><br>' + snippet;
+    html += '<br><br><span style="color:#676D78;font-size:12px;">Fuente: Manual de ' + escapeHtml(docLabel) + ', pág. ' + top.page + '</span>';
+    return html;
+  }
+
+  // ------------------------------------------------------------------
+  // Lógica de la página
+  // ------------------------------------------------------------------
+  var messagesScroll = document.getElementById('messages-scroll');
+  var messages = document.getElementById('messages');
+  var chipsRow = document.getElementById('chips');
+  var input = document.getElementById('input');
+  var sendBtn = document.getElementById('send');
+
+  function findById(id) {
+    for (var i = 0; i < KB.length; i++) if (KB[i].id === id) return KB[i];
+    return null;
+  }
+
+  function normalize(s) {
+    return s.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9\s]/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+  }
+
+  function matchKB(text) {
+    var n = normalize(text);
+    var best = null, bestScore = 0;
+    for (var i = 0; i < KB.length; i++) {
+      var entry = KB[i];
+      for (var j = 0; j < entry.keywords.length; j++) {
+        var kw = normalize(entry.keywords[j]);
+        if (n.indexOf(kw) !== -1) {
+          var score = kw.length;
+          if (score > bestScore) { bestScore = score; best = entry; }
+        }
+      }
+    }
+    return best;
+  }
+
+  function scrollToBottom() {
+    messagesScroll.scrollTop = messagesScroll.scrollHeight;
+  }
+
+  function addMessage(role, html, followupIds) {
+    var wrap = document.createElement('div');
+    wrap.className = 'msg ' + (role === 'bot' ? 'bot' : 'user');
+
+    if (role === 'bot') {
+      var av = document.createElement('div');
+      av.className = 'mini-avatar';
+      av.textContent = 'CG';
+      wrap.appendChild(av);
+    }
+
+    var bubbleCol = document.createElement('div');
+
+    var bubble = document.createElement('div');
+    bubble.className = 'bubble';
+    bubble.innerHTML = html;
+    bubbleCol.appendChild(bubble);
+
+    if (followupIds && followupIds.length) {
+      var fw = document.createElement('div');
+      fw.className = 'followups';
+      followupIds.forEach(function(fid) {
+        var entry = findById(fid);
+        if (!entry) return;
+        var btn = document.createElement('button');
+        btn.className = 'followup-btn';
+        btn.textContent = entry.label;
+        btn.onclick = function() { handleUserText(entry.label, entry); };
+        fw.appendChild(btn);
+      });
+      bubbleCol.appendChild(fw);
+    }
+
+    wrap.appendChild(bubbleCol);
+    messages.appendChild(wrap);
+    scrollToBottom();
+  }
+
+  function beginTyping() {
+    var wrap = document.createElement('div');
+    wrap.className = 'msg bot';
+    var av = document.createElement('div');
+    av.className = 'mini-avatar';
+    av.textContent = 'CG';
+    var typing = document.createElement('div');
+    typing.className = 'typing';
+    typing.innerHTML = '<span></span><span></span><span></span>';
+    wrap.appendChild(av);
+    wrap.appendChild(typing);
+    messages.appendChild(wrap);
+    scrollToBottom();
+    return function remove() { wrap.remove(); };
+  }
+
+  // Trae hasta k fragmentos de manual con puntaje mínimo (más laxo que
+  // searchManuals) para pasarle contexto a la IA. La IA es la que decide
+  // si ese contexto realmente responde la pregunta o no.
+  function getContextChunks(query, k) {
+    var qTokens = tokenize(query);
+    var uniqueQTokens = qTokens.filter(function(t, i) { return qTokens.indexOf(t) === i; });
+    if (!uniqueQTokens.length || !MANUAL_CHUNKS.length) return [];
+    var N = MANUAL_CHUNKS.length;
+    var scored = MANUAL_CHUNKS.map(function(chunk, i) {
+      var tf = CHUNK_TOKEN_SETS[i];
+      var score = 0;
+      uniqueQTokens.forEach(function(qt) {
+        if (tf[qt]) score += tf[qt] * Math.log((N + 1) / (DOC_FREQ[qt] || 1));
+        if (normalize(chunk.heading).indexOf(qt) !== -1) score += 3;
+      });
+      return { chunk: chunk, score: score };
+    });
+    scored.sort(function(a, b) { return b.score - a.score; });
+    return scored.filter(function(s) { return s.score > 3; }).slice(0, k || 3).map(function(s) { return s.chunk; });
+  }
+
+  // Le pide a Claude (vía ask.php, que guarda la API key del lado del
+  // servidor) que redacte una respuesta usando SOLO los fragmentos de
+  // manual pasados como contexto. ask.php debe estar en la misma carpeta
+  // y con tu API key de Anthropic configurada — ver instrucciones ahí.
+  function askAI(question, chunks) {
+    return fetch('/api/ask', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ question: question, context: chunks })
+    }).then(function(r) {
+      return r.json().then(function(data) {
+        if (!r.ok || data.error) throw new Error(data.error || ('HTTP ' + r.status));
+        return data.answer;
+      });
+    });
+  }
+
+  function handleUserText(rawText, forcedEntry) {
+    if (!rawText || !rawText.trim()) return;
+    addMessage('user', escapeHtml(rawText));
+    input.value = '';
+    autosize();
+
+    var removeTyping = beginTyping();
+    var entry = forcedEntry || matchKB(rawText);
+
+    if (entry) {
+      setTimeout(function() {
+        removeTyping();
+        addMessage('bot', entry.answer, entry.followups);
+      }, 400 + Math.random() * 300);
+      return;
+    }
+
+    var chunks = getContextChunks(rawText, 3);
+    if (!chunks.length) {
+      setTimeout(function() {
+        removeTyping();
+        if (!manualDataReady) {
+          addMessage('bot', 'Todavía estoy cargando la base de manuales — probá de nuevo en unos segundos, o elegí una opción:', CHIPS);
+        } else {
+          addMessage('bot', FALLBACK, CHIPS);
+        }
+      }, 400 + Math.random() * 300);
+      return;
+    }
+
+    askAI(rawText, chunks).then(function(answer) {
+      removeTyping();
+      var html = escapeHtml(answer).replace(/\n\n/g, '<br><br>').replace(/\n/g, '<br>');
+      addMessage('bot', html, ['soporte']);
+    }).catch(function(e) {
+      // Si la IA no responde (falta configurar ask.php, sin API key, sin
+      // crédito, etc.) mostramos el extracto crudo del manual como antes,
+      // para que el bot nunca se quede sin poder responder algo.
+      console.error('BAS CS help: no se pudo usar la IA, muestro extracto crudo —', e);
+      removeTyping();
+      addMessage('bot', renderManualAnswer([{ chunk: chunks[0] }]), ['soporte']);
+    });
+  }
+
+  function escapeHtml(s) {
+    var d = document.createElement('div');
+    d.textContent = s;
+    return d.innerHTML;
+  }
+
+  function autosize() {
+    input.style.height = 'auto';
+    input.style.height = Math.min(input.scrollHeight, 140) + 'px';
+  }
+
+  function buildChips() {
+    chipsRow.innerHTML = '';
+    CHIPS.forEach(function(id) {
+      var entry = findById(id);
+      if (!entry) return;
+      var chip = document.createElement('button');
+      chip.className = 'chip';
+      chip.textContent = entry.label;
+      chip.onclick = function() { handleUserText(entry.label, entry); };
+      chipsRow.appendChild(chip);
+    });
+  }
+
+  sendBtn.addEventListener('click', function() { handleUserText(input.value); });
+  input.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleUserText(input.value);
+    }
+  });
+  input.addEventListener('input', autosize);
+
+  buildChips();
+  addMessage('bot', GREETING);
+  input.focus();
+})();
+</script>
+</body>
+</html>
